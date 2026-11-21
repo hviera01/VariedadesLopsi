@@ -14,6 +14,7 @@ import '../../../../core/widgets/pdf_preview_dialog.dart';
 import '../../../../core/services/firebase_storage_service.dart';
 import '../../../../core/widgets/imagen_producto_network.dart';
 import '../../../../core/widgets/exito_transaccion_overlay.dart';
+import '../../../../core/utils/foto_producto.dart';
 
 class ProductoFormDialog extends ConsumerStatefulWidget {
   final ProductoModel? producto;
@@ -87,14 +88,14 @@ class _ProductoFormDialogState extends ConsumerState<ProductoFormDialog> {
     final resultado = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['jpg', 'jpeg', 'png', 'webp'], withData: true);
     if (resultado == null || resultado.files.isEmpty || !mounted) return;
     final archivo = resultado.files.first;
-    final bytes = archivo.bytes;
-    if (bytes == null) return;
-    setState(() {
-      _imagenPreviewBytes = bytes;
-      _subiendoImagen = true;
-    });
+    final bytesOriginales = archivo.bytes;
+    if (bytesOriginales == null) return;
+    setState(() => _subiendoImagen = true);
     try {
-      final url = await FirebaseStorageService().subirImagenProducto(bytes, archivo.extension ?? 'jpg');
+      final foto = await prepararFotoProducto(bytesOriginales, archivo.extension ?? 'jpg');
+      if (!mounted) return;
+      setState(() => _imagenPreviewBytes = foto.bytes);
+      final url = await FirebaseStorageService().subirImagenProducto(foto.bytes, foto.extension);
       if (!mounted) return;
       setState(() {
         _imagenUrl = url;
