@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'decoracion_navidad.dart';
 import '../providers/actualizacion_provider.dart';
 import '../providers/tabs_provider.dart';
 import '../models/tab_item.dart';
@@ -200,7 +201,26 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
   }
 
- Widget _barraSuperior(dynamic usuario) {
+  Widget _barraSuperior(dynamic usuario) {
+    return SizedBox(
+      width: double.infinity,
+      height: 64,
+      child: Stack(
+        children: [
+          Positioned.fill(child: _contenidoBarraSuperior(usuario)),
+          if (esTemporadaNavidad)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: GuirnaldaNavidad(colores: [Color(0xFFDC2626), Color(0xFF15803D), Color(0xFF1D4ED8), Color(0xFFEA580C)]),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _contenidoBarraSuperior(dynamic usuario) {
     return SizedBox(
       width: double.infinity,
       height: 64,

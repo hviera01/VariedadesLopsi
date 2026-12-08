@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/widgets/decoracion_navidad.dart';
 import '../../providers/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -63,6 +64,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
           ),
+          if (esTemporadaNavidad) const NevadaNavidad(),
           Center(
             child: SingleChildScrollView(
               child: Container(
@@ -89,7 +91,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
+                          GorroNavidadSobreLogo(
+                            lado: 108,
+                            logo: Container(
                             width: 108,
                             height: 108,
                             decoration: BoxDecoration(
@@ -113,6 +117,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 ),
                               ),
                             ),
+                          ),
                           ),
                           const SizedBox(height: 26),
                           Text(

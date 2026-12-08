@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'decoracion_navidad.dart';
 
 /// Pantalla de bienvenida con el logo, mostrada brevemente antes de
 /// [siguiente] (normalmente AuthGate) mientras arranca la app. Es una
@@ -53,7 +54,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF0F1B3D),
-      body: Center(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (esTemporadaNavidad) const NevadaNavidad(copos: 40, opacidad: 0.8),
+          Center(
         child: AnimatedBuilder(
           animation: _controlador,
           builder: (context, child) {
@@ -65,7 +70,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
+              GorroNavidadSobreLogo(
+                lado: 120,
+                logo: Container(
                 width: 120,
                 height: 120,
                 decoration: BoxDecoration(
@@ -80,6 +87,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   ),
                 ),
               ),
+              ),
               const SizedBox(height: 24),
               Text(
                 'VARIEDADES LOPSI',
@@ -93,6 +101,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             ],
           ),
         ),
+      ),
+        ],
       ),
     );
   }
