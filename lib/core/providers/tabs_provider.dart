@@ -28,11 +28,18 @@ class TabsNotifier extends Notifier<TabsState> {
     final index = state.tabs.indexWhere((t) => t.id == id);
     if (index == -1) return;
     final nuevaLista = [...state.tabs]..removeAt(index);
+    // Se mantiene en pantalla la misma pestaña que estaba activa: si se
+    // cerró una que estaba ANTES de la activa, la activa se corrió un lugar
+    // a la izquierda. Si se cerró la activa, queda la de su izquierda.
     int nuevoIndice = state.indiceActivo;
-    if (nuevoIndice >= nuevaLista.length) {
-      nuevoIndice = nuevaLista.length - 1;
+    if (index < nuevoIndice || (index == nuevoIndice && nuevoIndice > 0)) {
+      nuevoIndice--;
     }
-    state = TabsState(tabs: nuevaLista, indiceActivo: nuevoIndice < 0 ? 0 : nuevoIndice);
+    if (nuevoIndice >= nuevaLista.length) nuevoIndice = nuevaLista.length - 1;
+    state = TabsState(
+      tabs: nuevaLista,
+      indiceActivo: nuevoIndice < 0 ? 0 : nuevoIndice,
+    );
   }
 
   void seleccionarTab(int index) {
