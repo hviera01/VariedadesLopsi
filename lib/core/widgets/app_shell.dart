@@ -28,6 +28,28 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
+  // Una GlobalKey por pestaña abierta. IndexedStack envuelve cada hijo en
+  // un Visibility SIN key, así que una ValueKey en el hijo no alcanzaba: al
+  // cerrar una pestaña, todas las que estaban a su derecha se corrían de
+  // lugar y Flutter las creaba de nuevo desde cero (se perdía el carrito de
+  // una venta/compra a medio hacer, lo escrito, la pantalla abierta dentro
+  // de la pestaña, etc.). Con GlobalKey Flutter MUEVE el estado de cada
+  // pestaña a su nueva posición en vez de recrearlo. Se limpian las keys de
+  // las pestañas que ya se cerraron.
+  final Map<String, GlobalKey> _keysPestanas = {};
+
+  List<Widget> _contenidoPestanas(List<TabItem> tabs, [String sufijo = '']) {
+    final claves = {for (final t in tabs) '${t.id}$sufijo'};
+    _keysPestanas.removeWhere((clave, _) => !claves.contains(clave));
+    return [
+      for (final t in tabs)
+        KeyedSubtree(
+          key: _keysPestanas.putIfAbsent('${t.id}$sufijo', () => GlobalKey()),
+          child: t.contenido,
+        ),
+    ];
+  }
+
   bool _menuAbierto = false;
   bool _dialogoActualizacionAbierto = false;
   Timer? _actualizacionTimer;
@@ -178,7 +200,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                     ? const SizedBox()
                     : IndexedStack(
                         index: tabsState.indiceActivo,
-                        children: tabsState.tabs.map((t) => KeyedSubtree(key: ValueKey('tab_${t.id}'), child: t.contenido)).toList(),
+                        children: _contenidoPestanas(tabsState.tabs),
                       ),
               ),
             ],
@@ -351,10 +373,14 @@ class _AppShellState extends ConsumerState<AppShell> {
                     ),
                   ),
                   if (tab.cerrable) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 4),
                     GestureDetector(
+                      behavior: HitTestBehavior.opaque,
                       onTap: () => ref.read(tabsProvider.notifier).cerrarTab(tab.id),
-                      child: Icon(Icons.close, size: 14, color: Colors.grey.shade400),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: Icon(Icons.close, size: 14, color: Colors.grey.shade400),
+                      ),
                     ),
                   ],
                 ],
