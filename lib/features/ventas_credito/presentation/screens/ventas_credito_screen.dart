@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
 import '../../data/venta_credito_model.dart';
+import '../../../auth/providers/auth_provider.dart';
 import '../../data/abono_model.dart';
 import '../../data/venta_credito_export_service.dart';
 import '../../providers/ventas_credito_provider.dart';
@@ -22,6 +23,8 @@ import '../widgets/unir_facturas_dialog.dart';
 import '../widgets/historial_abonos_dialog.dart';
 import '../widgets/importar_creditos_venta_dialog.dart';
 import '../../../ventas/presentation/screens/detalle_venta_screen.dart';
+import '../../../ventas/data/venta_model.dart';
+import '../../../ventas/providers/ventas_provider.dart';
 
 class VentasCreditoScreen extends ConsumerStatefulWidget {
   const VentasCreditoScreen({super.key});
@@ -155,25 +158,54 @@ class _VentasCreditoScreenState extends ConsumerState<VentasCreditoScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No tenés permiso para eliminar créditos')));
       return;
     }
+    // Un crédito que nació de una venta no se puede borrar solo: la factura
+    // quedaría activa y el producto no volvería al inventario. Se anula la
+    // venta completa (que además quita el crédito).
+    final repoVentas = ref.read(ventaRepositoryProvider);
+    final VentaModel? venta;
+    try {
+      venta = await repoVentas.obtenerVentaPorId(credito.id);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo revisar la factura de este crédito. Revisá la conexión e intentá de nuevo.')));
+      return;
+    }
+    if (!mounted) return;
+    final anulaVenta = venta != null && venta.estado != 'Anulada';
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Eliminar crédito', style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
-        content: Text('¿Seguro que querés eliminar este crédito? Esta acción no se puede deshacer.', style: GoogleFonts.poppins(fontSize: 13)),
+        title: Text(anulaVenta ? 'Anular venta ${venta!.numeroDocumento}' : 'Eliminar crédito', style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+        content: Text(
+          anulaVenta
+              ? 'Este crédito viene de una factura. Se va a anular la venta completa: los productos vuelven al inventario y se quita el crédito. Esta acción no se puede deshacer.'
+              : '¿Seguro que querés eliminar este crédito? Esta acción no se puede deshacer.',
+          style: GoogleFonts.poppins(fontSize: 13),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text('Cancelar', style: GoogleFonts.poppins())),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFF0F1B3D)),
             onPressed: () => Navigator.pop(context, true),
-            child: Text('Eliminar', style: GoogleFonts.poppins()),
+            child: Text(anulaVenta ? 'Anular venta' : 'Eliminar', style: GoogleFonts.poppins()),
           ),
         ],
       ),
     );
-    if (confirmar != true) return;
-    await ref.read(ventaCreditoRepositoryProvider).eliminar(credito.id);
-    setState(() => _seleccionadosParaUnir.remove(credito.id));
+    if (confirmar != true || !mounted) return;
+    try {
+      if (anulaVenta) {
+        await repoVentas.anularVenta(id: credito.id, usuario: ref.read(authProvider).usuario?.nombreCompleto ?? '', motivo: 'Anulada desde Ventas a Crédito');
+      } else {
+        await ref.read(ventaCreditoRepositoryProvider).eliminar(credito.id);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
+      return;
+    }
+    if (mounted) setState(() => _seleccionadosParaUnir.remove(credito.id));
   }
 
   Future<void> _unirFacturas() async {
