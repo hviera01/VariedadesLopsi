@@ -53,7 +53,9 @@ class ProductoModel {
     );
   }
 
-  String get textoBusqueda => '$codigo $codigoBarras $nombre $descripcion';
+  String get textoBusqueda => '$nombre $descripcion';
+
+  List<String> get codigosBusqueda => [codigo, codigoBarras];
 
   /// Precio de venta según el nivel de precio activo (1, 2 o 3). Si el nivel
   /// pedido no tiene precio configurado (0), cae al primer nivel disponible

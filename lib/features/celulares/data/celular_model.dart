@@ -81,5 +81,7 @@ class CelularModel {
     );
   }
 
-  String get textoBusqueda => '$codigo $marca $modelo $imei $proveedor';
+  String get textoBusqueda => '$marca $modelo $proveedor';
+
+  List<String> get codigosBusqueda => [codigo, imei];
 }

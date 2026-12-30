@@ -7,7 +7,7 @@ import '../../data/producto_model.dart';
 import '../../data/producto_export_service.dart';
 import '../../providers/productos_provider.dart';
 import '../../../categorias/providers/categorias_provider.dart';
-import '../../../../core/utils/texto_utils.dart';
+import '../../../../core/utils/busqueda_productos.dart';
 import '../../../../core/utils/formato_moneda.dart';
 import '../../../../core/utils/exportador.dart';
 import '../widgets/producto_form_dialog.dart';
@@ -303,15 +303,15 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
     if (vista == 'bajo') {
       lista = lista.where((p) => p.stock < 3).toList();
     }
+    if (_categoriaFiltro != null) {
+      lista = lista.where((p) => p.idCategoria == _categoriaFiltro).toList();
+    }
     if (busqueda.isNotEmpty) {
       lista = _busquedaPorCodigoBarras
           ? lista.where((p) => p.codigoBarras.trim() == busqueda || p.codigo.trim() == busqueda).toList()
-          : lista.where((p) => coincideFuzzy(p.textoBusqueda, busqueda)).toList();
+          : filtrarProductos(lista, busqueda, texto: (p) => p.textoBusqueda, codigos: (p) => p.codigosBusqueda);
     } else if (vista == 'filtrados' && !_seBusco) {
       lista = [];
-    }
-    if (_categoriaFiltro != null) {
-      lista = lista.where((p) => p.idCategoria == _categoriaFiltro).toList();
     }
     lista = _ordenarLista(lista);
 

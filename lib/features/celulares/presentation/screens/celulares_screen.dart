@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../data/celular_model.dart';
 import '../../providers/celulares_provider.dart';
-import '../../../../core/utils/texto_utils.dart';
+import '../../../../core/utils/busqueda_productos.dart';
 import '../../data/celular_garantia_export_service.dart';
 import '../../../negocio/data/negocio_model.dart';
 import '../../../negocio/providers/negocio_provider.dart';
@@ -188,7 +188,7 @@ class _CelularesScreenState extends ConsumerState<CelularesScreen> {
                   data: (celulares) {
                     var lista = celulares;
                     if (busqueda.isNotEmpty) {
-                      lista = lista.where((c) => coincideFuzzy(c.textoBusqueda, busqueda)).toList();
+                      lista = filtrarProductos(lista, busqueda, texto: (c) => c.textoBusqueda, codigos: (c) => c.codigosBusqueda);
                     }
                     if (filtroEstado != null) {
                       lista = lista.where((c) => c.estado == filtroEstado).toList();

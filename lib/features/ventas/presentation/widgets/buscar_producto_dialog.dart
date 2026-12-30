@@ -7,7 +7,7 @@ import '../../../productos/data/producto_model.dart';
 import '../../../productos/providers/productos_provider.dart';
 import '../../../productos/presentation/widgets/producto_form_dialog.dart';
 import '../../../categorias/providers/categorias_provider.dart';
-import '../../../../core/utils/texto_utils.dart';
+import '../../../../core/utils/busqueda_productos.dart';
 import '../../../../core/utils/formato_moneda.dart';
 import '../../../../core/utils/codigo_barras_utils.dart';
 import '../../../../core/widgets/barcode_scanner_screen.dart';
@@ -78,7 +78,12 @@ class _BuscarProductoDialogState extends ConsumerState<BuscarProductoDialog> {
     final claves = (productos, _busquedaAplicada, _busquedaExacta, _categoriaFiltro, _columnaOrden, _ordenAscendente);
     if (_clavesListaCacheada == claves) return _listaCacheada!;
 
-    final lista = productos.where((p) => p.estado && (_busquedaAplicada.isEmpty || _coincide(p, _busquedaAplicada)) && _coincideCategoria(p)).toList();
+    var lista = productos.where((p) => p.estado && _coincideCategoria(p)).toList();
+    if (_busquedaAplicada.isNotEmpty) {
+      lista = _busquedaExacta
+          ? lista.where((p) => _coincideExacto(p, _busquedaAplicada)).toList()
+          : filtrarProductos(lista, _busquedaAplicada, texto: (p) => p.textoBusqueda, codigos: (p) => p.codigosBusqueda);
+    }
     if (_columnaOrden == 'existencia') {
       lista.sort((a, b) => _ordenAscendente ? a.stock.compareTo(b.stock) : b.stock.compareTo(a.stock));
     } else {
@@ -238,11 +243,6 @@ class _BuscarProductoDialogState extends ConsumerState<BuscarProductoDialog> {
     if (coincidencias.length == 1 && (exacta || _esPlataformaMovil)) {
       _confirmarSeleccion(coincidencias.first);
     }
-  }
-
-  bool _coincide(ProductoModel p, String texto) {
-    if (_busquedaExacta) return _coincideExacto(p, texto);
-    return coincideFuzzy(p.textoBusqueda, texto);
   }
 
   bool _coincideCategoria(ProductoModel p) => _categoriaFiltro == null || p.idCategoria == _categoriaFiltro;

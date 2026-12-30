@@ -6,7 +6,7 @@ import '../../../productos/data/producto_model.dart';
 import '../../../productos/providers/productos_provider.dart';
 import '../../../productos/presentation/widgets/producto_form_dialog.dart';
 import '../../../categorias/providers/categorias_provider.dart';
-import '../../../../core/utils/texto_utils.dart';
+import '../../../../core/utils/busqueda_productos.dart';
 import '../../../../core/utils/formato_moneda.dart';
 import '../../../../core/widgets/imagen_zoom_dialog.dart';
 
@@ -70,7 +70,7 @@ class _BuscarProductoCompraDialogState extends ConsumerState<BuscarProductoCompr
     }
     _productosCacheados = productos;
     _busquedaFiltroCacheada = _busquedaAplicada;
-    return productos.where((p) => p.estado && coincideFuzzy(p.textoBusqueda, _busquedaAplicada)).toList();
+    return filtrarProductos(productos.where((p) => p.estado).toList(), _busquedaAplicada, texto: (p) => p.textoBusqueda, codigos: (p) => p.codigosBusqueda);
   }
 
   void _moverSeleccion(int delta) {
@@ -131,7 +131,7 @@ class _BuscarProductoCompraDialogState extends ConsumerState<BuscarProductoCompr
     });
     if (texto.isEmpty) return;
     final productos = ref.read(productosStreamProvider).value ?? [];
-    final coincidencias = productos.where((p) => p.estado && coincideFuzzy(p.textoBusqueda, texto)).toList();
+    final coincidencias = filtrarProductos(productos.where((p) => p.estado).toList(), texto, texto: (p) => p.textoBusqueda, codigos: (p) => p.codigosBusqueda);
     if (coincidencias.length == 1) {
       _confirmarSeleccion(coincidencias.first);
     }
